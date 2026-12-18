@@ -1,1 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TravelGo — Unified Cloud Travel Booking</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+            background: #f4f6f9;
+            color: #1f2937;
+            line-height: 1.5;
+        }
+        header {
+            background: #0f3d5e;
+            color: #ffffff;
+            padding: 14px 24px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+        .brand {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #ffffff;
+            text-decoration: none;
+        }
+        nav {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px;
+        }
+        nav a, nav button {
+            color: #ffffff;
+            text-decoration: none;
+            font-size: 0.95rem;
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        nav a:hover, nav button:hover {
+            background: rgba(255, 255, 255, 0.14);
+        }
+        .user-pill {
+            font-size: 0.9rem;
+            color: #dbeafe;
+        }
+        .container {
+            max-width: 1120px;
+            margin: 24px auto;
+            padding: 0 16px;
+        }
+        .hero {
+            background: #ffffff;
+            border-radius: 10px;
+            padding: 20px 24px;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+            margin-bottom: 20px;
+        }
+        .hero h1 {
+            margin: 0 0 6px 0;
+            font-size: 1.6rem;
+            color: #0f3d5e;
+        }
+        .hero p {
+            margin: 0;
+            color: #4b5563;
+        }
+        .alert {
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            font-size: 0.95rem;
+        }
+        .alert-success { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+        .alert-danger  { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+        .alert-warning { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+        .alert-info    { background: #e0f2fe; color: #075985; border: 1px solid #7dd3fc; }
+        .search-card {
+            background: #ffffff;
+            border-radius: 10px;
+            padding: 18px 20px;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+            margin-bottom: 20px;
+        }
+        .search-form {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+            align-items: end;
+        }
+        label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+            color: #374151;
+        }
+        input, select {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 0.95rem;
+        }
+        .btn {
+            display: inline-block;
+            padding: 9px 16px;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            text-align: center;
+        }
+        .btn-primary { background: #0f3d5e; color: #ffffff; }
+        .btn-primary:hover { background: #0b2d46; }
+        .btn-success { background: #15803d; color: #ffffff; }
+        .btn-success:hover { background: #166534; }
+        .btn-secondary { background: #e2e8f0; color: #1e293b; }
+        .table-wrap {
+            background: #ffffff;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+            overflow-x: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 780px;
+        }
+        th, td {
+            padding: 12px 14px;
+            text-align: left;
+            border-bottom: 1px solid #e5e7eb;
+            vertical-align: middle;
+        }
+        th {
+            background: #f8fafc;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            color: #475569;
+        }
+        .badge {
+            display: inline-block;
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        .badge-Bus    { background: #fef3c7; color: #92400e; }
+        .badge-Train  { background: #dbeafe; color: #1e40af; }
+        .badge-Flight { background: #ede9fe; color: #5b21b6; }
+        .badge-Hotel  { background: #dcfce7; color: #166534; }
+        .inline-book {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .qty-input {
+            width: 68px;
+        }
+        .muted {
+            color: #6b7280;
+            font-size: 0.85rem;
+        }
+        footer {
+            text-align: center;
+            color: #64748b;
+            font-size: 0.85rem;
+            margin: 28px 0;
+        }
+    </style>
+</head>
+<body>
+<header>
+    <a class="brand" href="{{ url_for('index') }}">TravelGo</a>
+    <nav>
+        <a href="{{ url_for('index') }}">Search Travel</a>
+        {% if current_user %}
+            <a href="{{ url_for('dashboard') }}">My Bookings</a>
+            <span class="user-pill">Signed in as {{ current_user.name }}</span>
+            <form method="POST" action="{{ url_for('logout') }}" style="margin:0;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit">Log Out</button>
+            </form>
+        {% else %}
+            <a href="{{ url_for('login') }}">Log In</a>
+            <a href="{{ url_for('register') }}">Register</a>
+        {% endif %}
+    </nav>
+</header>
 
+<div class="container">
+    <div class="hero">
+        <h1>Search &amp; Book Buses, Trains, Flights, and Hotels</h1>
+        <p>
+            All-in-one cloud booking platform powered by AWS EC2, DynamoDB, IAM, and real-time SNS email alerts.
+        </p>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for cat, msg in messages %}
+                <div class="alert alert-{{ cat }}">{{ msg }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    {% if aws_warning %}
+        <div class="alert alert-warning">{{ aws_warning }}</div>
+    {% endif %}
+
+    <div class="search-card">
+        <form class="search-form" method="GET" action="{{ url_for('index') }}">
+            <div>
+                <label for="category">Travel Type</label>
+                <select id="category" name="category">
+                    <option value="All" {% if selected_category == 'All' %}selected{% endif %}>All Types</option>
+                    {% for cat in categories %}
+                        <option value="{{ cat }}" {% if selected_category == cat %}selected{% endif %}>{{ cat }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label for="q">City, Route, or Provider</label>
+                <input id="q" type="text" name="q" value="{{ search_query }}" placeholder="e.g. Boston, Chicago, SkyJet">
+            </div>
+            <div>
+                <label for="travel_date">Travel / Check-in Date</label>
+                <input id="travel_date" type="date" name="travel_date" value="{{ selected_date }}" min="{{ today_iso }}" required>
+            </div>
+            <div style="display:flex; gap:8px;">
+                <button class="btn btn-primary" type="submit" style="flex:1;">Search</button>
+                <a class="btn btn-secondary" href="{{ url_for('index') }}">Reset</a>
+            </div>
+        </form>
+    </div>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Type</th>
+                    <th>Service &amp; ID</th>
+                    <th>Route / City</th>
+                    <th>Schedule</th>
+                    <th>Price</th>
+                    <th>Available ({{ selected_date }})</th>
+                    <th>Book Now</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if options %}
+                    {% for item in options %}
+                        <tr>
+                            <td><span class="badge badge-{{ item.category }}">{{ item.category }}</span></td>
+                            <td>
+                                <strong>{{ item.title }}</strong><br>
+                                <span class="muted">{{ item.provider }} &bull; {{ item.item_id }}</span>
+                            </td>
+                            <td>
+                                {% if item.category == 'Hotel' %}
+                                    {{ item.destination }}
+                                {% else %}
+                                    {{ item.origin }} &rarr; {{ item.destination }}
+                                {% endif %}
+                            </td>
+                            <td>
+                                {{ item.departure_time }}<br>
+                                <span class="muted">{{ item.duration }}</span>
+                            </td>
+                            <td><strong>${{ item.price }}</strong></td>
+                            <td>{{ item.remaining }} / {{ item.capacity }} {{ item.unit_label }}</td>
+                            <td>
+                                {% if not current_user %}
+                                    <a class="btn btn-primary" href="{{ url_for('login') }}">Log in to Book</a>
+                                {% elif item.already_booked_by_user %}
+                                    <a class="btn btn-secondary" href="{{ url_for('dashboard') }}">Booked (View)</a>
+                                {% elif item.remaining <= 0 %}
+                                    <span class="muted">Sold out</span>
+                                {% else %}
+                                    <form class="inline-book" method="POST" action="{{ url_for('book') }}">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <input type="hidden" name="item_id" value="{{ item.item_id }}">
+                                        <input type="hidden" name="travel_date" value="{{ selected_date }}">
+                                        <input class="qty-input" type="number" name="quantity" value="1" min="1" max="{{ [10, item.remaining] | min }}" aria-label="Quantity">
+                                        <button class="btn btn-success" type="submit">Book</button>
+                                    </form>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="7" style="text-align:center; padding:24px;">
+                            No travel options matched your search. Try clearing the search filter.
+                        </td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+
+    <footer>
+        TravelGo Student Lab Demo &bull; Synthetic sample listings &bull; Lab testing over HTTP only
+    </footer>
+</div>
+</body>
+</html>

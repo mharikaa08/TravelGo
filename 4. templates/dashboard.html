@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Bookings — TravelGo</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+            background: #f4f6f9;
+            color: #1f2937;
+            line-height: 1.5;
+        }
+        header {
+            background: #0f3d5e;
+            color: #ffffff;
+            padding: 14px 24px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+        .brand {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #ffffff;
+            text-decoration: none;
+        }
+        nav {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px;
+        }
+        nav a, nav button {
+            color: #ffffff;
+            text-decoration: none;
+            font-size: 0.95rem;
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        nav a:hover, nav button:hover {
+            background: rgba(255, 255, 255, 0.14);
+        }
+        .user-pill {
+            font-size: 0.9rem;
+            color: #dbeafe;
+        }
+        .container {
+            max-width: 1120px;
+            margin: 24px auto;
+            padding: 0 16px;
+        }
+        .top-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        h1 {
+            margin: 0;
+            font-size: 1.55rem;
+            color: #0f3d5e;
+        }
+        .btn {
+            display: inline-block;
+            padding: 8px 14px;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.92rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+        }
+        .btn-primary { background: #0f3d5e; color: #ffffff; }
+        .btn-danger  { background: #dc2626; color: #ffffff; }
+        .btn-danger:hover { background: #b91c1c; }
+        .alert {
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            font-size: 0.95rem;
+        }
+        .alert-success { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+        .alert-danger  { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+        .alert-warning { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+        .alert-info    { background: #e0f2fe; color: #075985; border: 1px solid #7dd3fc; }
+        .note-box {
+            background: #eef2ff;
+            border: 1px solid #c7d2fe;
+            color: #3730a3;
+            padding: 10px 14px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            font-size: 0.9rem;
+        }
+        .table-wrap {
+            background: #ffffff;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+            overflow-x: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 780px;
+        }
+        th, td {
+            padding: 12px 14px;
+            text-align: left;
+            border-bottom: 1px solid #e5e7eb;
+            vertical-align: middle;
+        }
+        th {
+            background: #f8fafc;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            color: #475569;
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+        .status-CONFIRMED { background: #dcfce7; color: #166534; }
+        .status-CANCELLED { background: #fee2e2; color: #991b1b; }
+        .muted {
+            color: #6b7280;
+            font-size: 0.85rem;
+        }
+    </style>
+</head>
+<body>
+<header>
+    <a class="brand" href="{{ url_for('index') }}">TravelGo</a>
+    <nav>
+        <a href="{{ url_for('index') }}">Search Travel</a>
+        <a href="{{ url_for('dashboard') }}">My Bookings</a>
+        <span class="user-pill">{{ current_user.name }} ({{ current_user.email }})</span>
+        <form method="POST" action="{{ url_for('logout') }}" style="margin:0;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit">Log Out</button>
+        </form>
+    </nav>
+</header>
+
+<div class="container">
+    <div class="top-bar">
+        <h1>My Travel Bookings</h1>
+        <a class="btn btn-primary" href="{{ url_for('index') }}">+ Book New Trip</a>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for cat, msg in messages %}
+                <div class="alert alert-{{ cat }}">{{ msg }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    {% if aws_warning %}
+        <div class="alert alert-warning">{{ aws_warning }}</div>
+    {% endif %}
+
+    <div class="note-box">
+        {% if sns_configured %}
+            <strong>SNS Email Alerts Active:</strong> Confirmations and cancellations publish non-sensitive booking summaries to the shared lab SNS topic (confirmed subscribers receive alerts).
+        {% else %}
+            <strong>SNS Topic Not Configured:</strong> Set <code>SNS_TOPIC_ARN</code> before starting Gunicorn to enable real-time email alerts.
+        {% endif %}
+    </div>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Booking ID</th>
+                    <th>Type &amp; Service</th>
+                    <th>Route / City</th>
+                    <th>Travel Date</th>
+                    <th>Qty</th>
+                    <th>Total</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if bookings %}
+                    {% for b in bookings %}
+                        <tr>
+                            <td>
+                                <strong>{{ b.booking_id }}</strong><br>
+                                <span class="muted">{{ b.created_at[:19] }}Z</span>
+                            </td>
+                            <td>
+                                <strong>{{ b.title }}</strong><br>
+                                <span class="muted">{{ b.category }} &bull; {{ b.item_id }}</span>
+                            </td>
+                            <td>
+                                {% if b.category == 'Hotel' %}
+                                    {{ b.destination }}
+                                {% else %}
+                                    {{ b.origin }} &rarr; {{ b.destination }}
+                                {% endif %}
+                            </td>
+                            <td>{{ b.travel_date }}</td>
+                            <td>{{ b.quantity }}</td>
+                            <td><strong>${{ b.total_price }}</strong></td>
+                            <td>
+                                <span class="status-badge status-{{ b.status }}">{{ b.status }}</span>
+                            </td>
+                            <td>
+                                {% if b.status == 'CONFIRMED' %}
+                                    <form method="POST" action="{{ url_for('cancel_booking', booking_id=b.booking_id) }}" onsubmit="return confirm('Cancel booking {{ b.booking_id }}?');">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <button class="btn btn-danger" type="submit">Cancel</button>
+                                    </form>
+                                {% else %}
+                                    <span class="muted">No action</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="8" style="text-align:center; padding:24px;">
+                            You have no bookings yet. <a href="{{ url_for('index') }}">Search and book travel now</a>.
+                        </td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>
